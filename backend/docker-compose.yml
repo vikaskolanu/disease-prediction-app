@@ -1,0 +1,10 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      no_cache: true
+    volumes:
+      - ./api:/app
+    ports:
+      - 8000:8000

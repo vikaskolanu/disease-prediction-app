@@ -1,0 +1,6 @@
+backend/venv/
+backend/api/disease_model.keras
+backend/api/encoded.joblib
+backend/__pycache__/
+backend/.idea/
+.DS_Store

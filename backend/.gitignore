@@ -1,0 +1,5 @@
+.idea
+disease_model.keras
+encoded.joblib
+__pycache__
+.mongo
