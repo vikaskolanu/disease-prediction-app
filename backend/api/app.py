@@ -23,30 +23,33 @@ else:
 print("Loading model...")
 model = keras.models.load_model('disease_model.keras')
 data_encoded = joblib.load('encoded.joblib')
+from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.post("/diagnose")
 def check_diagnosis(
     data: Symptoms
 ):
-    columns = ['Symptom_1', 'Symptom_2', 'Symptom_3', 'Symptom_4', 'Symptom_5',
-       'Symptom_6', 'Symptom_7', 'Symptom_8', 'Symptom_9', 'Symptom_10',
-       'Symptom_11']
-
     symptoms = data.symptoms
     label_encoder = data_encoded['encoder']
-    encoded_symptoms = data_encoded['encoded_symptoms']
-    dict_symp = {}
-    i = 0
-    for col in columns:
-        if i < len(symptoms):
-            dict_symp[col] = encoded_symptoms.get(symptoms[i], np.nan)
-        else:
-            dict_symp[col] = np.nan
-        i += 1
+    symptoms_list = data_encoded['symptoms']
+    
+    symp_to_idx = {s: i for i, s in enumerate(symptoms_list)}
+    X_array = np.zeros((1, len(symptoms_list)))
+    
+    for symp in symptoms:
+        if symp in symp_to_idx:
+            X_array[0, symp_to_idx[symp]] = 1
 
-    dataset_symp = pd.DataFrame(dict_symp, index=[0])
+    dataset_symp = pd.DataFrame(X_array, columns=symptoms_list)
     y_pred_symp = model.predict(dataset_symp)
     y_pred_symp_classes = np.argmax(y_pred_symp, axis=1)
     result = label_encoder.inverse_transform(y_pred_symp_classes)

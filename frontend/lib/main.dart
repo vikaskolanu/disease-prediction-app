@@ -91,11 +91,12 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isLoading = false;
   String? _predictedDisease;
   String? _errorMessage;
+  TextEditingController? _searchController;
 
   String _formatSymptom(String symptom) {
     return symptom.trim().replaceAll('_', ' ').split(' ').map((word) {
       if (word.isEmpty) return '';
-      return "\${word[0].toUpperCase()}\${word.substring(1)}";
+      return word[0].toUpperCase() + word.substring(1);
     }).join(' ');
   }
 
@@ -230,8 +231,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     displayStringForOption: _formatSymptom,
                     onSelected: (String selection) {
                       _addSymptom(selection);
+                      _searchController?.clear();
                     },
                     fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+                      _searchController = textEditingController;
                       return TextField(
                         controller: textEditingController,
                         focusNode: focusNode,
@@ -293,7 +296,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Selected Symptoms Chips
                   if (_selectedSymptoms.isNotEmpty) ...[
                     Text(
-                      'Selected Symptoms (\${_selectedSymptoms.length}/11):',
+                      'Selected Symptoms (${_selectedSymptoms.length}/11):',
                       style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
                     ),
                     const SizedBox(height: 12),

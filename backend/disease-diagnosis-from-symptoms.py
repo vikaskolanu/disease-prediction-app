@@ -95,61 +95,33 @@ columns
 
 
 symptoms = pd.unique(df[columns].values.ravel())
-symptoms
+# Remove nan from symptoms if present
+symptoms = [s for s in symptoms if isinstance(s, str) and s.strip() != '']
+symptoms = sorted(symptoms)
 
+symp_to_idx = {s: i for i, s in enumerate(symptoms)}
 
-# In[12]:
+X_array = np.zeros((len(df), len(symptoms)))
+for i, row in enumerate(df[columns].values):
+    for val in row:
+        if isinstance(val, str) and val in symp_to_idx:
+            X_array[i, symp_to_idx[val]] = 1
+            
+X = pd.DataFrame(X_array, columns=symptoms)
 
+# Disease Encoding
+disease_encoder = LabelEncoder()
+df['Disease'] = disease_encoder.fit_transform(df['Disease'])
+y = df['Disease']
 
-len(symptoms)-1
-
-
-# In[13]:
-
-
-label_encoder = LabelEncoder()
-symp = label_encoder.fit_transform(symptoms)
-symp
-
-
-# In[38]:
-
-
-encodedSymp = dict(zip(symptoms, symp))
-joblib.dump({'encoder': label_encoder, 'encoded_symptoms': encodedSymp}, './api/encoded.joblib')
-encodedSymp
-
-
-# In[15]:
-
-
-for col in columns:
-    df[col] = df[col].map(encodedSymp)
-
-
-# In[16]:
-
-
-df
-
-
-# In[17]:
-
-
-df['Disease'] = label_encoder.fit_transform(df['Disease'])
-
-
-# In[18]:
-
-
-df
+# Save the encoder and the symptom list for FastAPI
+joblib.dump({'encoder': disease_encoder, 'symptoms': symptoms}, './api/encoded.joblib')
 
 
 # In[19]:
 
 
-X = df.drop('Disease', axis=1)
-y = df['Disease']
+# X already defined, y is df['Disease']
 y
 
 
@@ -280,23 +252,4 @@ model.save('./api/disease_model.keras')
 
 # ## Testing the model giving it a random of symptoms to predict
 
-# In[39]:
-
-
-import random
-
-random_symptoms = random.sample(list(symptoms), len(columns))
-
-dict_symp = {}
-i = 0
-for col in columns:
-    dict_symp[col] = encodedSymp.get(random_symptoms[i])
-    i = i + 1
-
-dataset_symp = pd.DataFrame(dict_symp, index=[0])
-
-y_pred_symp = model.predict(dataset_symp)
-y_pred_symp_classes = np.argmax(y_pred_symp, axis=1)
-result = label_encoder.inverse_transform(y_pred_symp_classes)
-result
-
+# (Removed positional testing block as it is no longer applicable)
