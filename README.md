@@ -23,6 +23,10 @@ The underlying model is a Deep Neural Network built with TensorFlow/Keras.
 * **Backend:** Python, FastAPI, Uvicorn
 * **Machine Learning:** TensorFlow, Keras, Scikit-Learn, Pandas, NumPy
 
+## Demo
+<img width="2936" height="1546" alt="image" src="https://github.com/user-attachments/assets/8697f2ae-efad-44b4-bd0a-9307984eea25" />
+
+
 ## 💻 Running Locally
 
 ### 1. Start the FastAPI Backend
